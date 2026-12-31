@@ -1,0 +1,14 @@
+ALTER TABLE roots ADD COLUMN task_state TEXT NOT NULL DEFAULT 'running';
+ALTER TABLE roots ADD COLUMN task_epoch INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE files ADD COLUMN initials TEXT NOT NULL DEFAULT '';
+ALTER TABLE files ADD COLUMN ocr_page INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE files ADD COLUMN ocr_total INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE files ADD COLUMN ocr_failed INTEGER NOT NULL DEFAULT 0;
+UPDATE files SET initials=pinyin_initials(CASE WHEN extension<>'' AND lower(substr(name,-length(extension)-1))='.' || extension THEN substr(name,1,length(name)-length(extension)-1) ELSE name END);
+CREATE INDEX files_initials ON files(initials) WHERE initials<>'';
+CREATE TABLE exclusions(root_id INTEGER NOT NULL REFERENCES roots(id) ON DELETE CASCADE,path TEXT NOT NULL,path_id TEXT NOT NULL,PRIMARY KEY(root_id,path_id));
+CREATE TABLE presets(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,config TEXT NOT NULL);
+UPDATE roots SET ocr_language=CASE ocr_language WHEN 'tess:chi_sim' THEN 'win:zh-Hans-CN' WHEN 'tess:chi_tra' THEN 'win:zh-Hant-TW' WHEN 'tess:eng' THEN 'win:en-US' ELSE 'auto' END,ocr_epoch=ocr_epoch+1 WHERE ocr_language IS NOT NULL;
+DELETE FROM chunks WHERE source='ocr';
+UPDATE files SET ocr_status='pending',ocr_detail='' WHERE ocr_status<>'off';
+PRAGMA user_version=5;
