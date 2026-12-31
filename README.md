@@ -2,6 +2,8 @@
 
 适用于 Windows 10/11 x64 的本地文件检索工具。使用 Tauri 2、Svelte 5 和 Rust，检索层采用 SQLite FTS5、Jieba 和字符二元组。安装并已有 WebView2 运行时后，可断网搜索。
 
+![](https://github.com/dabai1127/LocalFileSearch/blob/main/preview.png?raw=true)
+
 ## 使用
 
 1. 双击 `release/LocalFileSearch-0.5.0-x64-setup.exe` 安装并启动，也可运行 `release/LocalFileSearch-0.5.0-x64-portable.exe`。如果旧版还在运行，可右键系统托盘图标退出。旧版目录和普通正文索引会自动升级，已有 OCR 结果会用新引擎重新识别。
